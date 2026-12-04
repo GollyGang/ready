@@ -63,6 +63,7 @@
 // STL:
 #include <string>
 #include <algorithm>
+#include <vector>
 
 // VTK:
 #include <vtkBMPReader.h>
@@ -299,6 +300,8 @@ MyFrame::MyFrame(const wxString& title)
     SetStatusText(_("Ready"));
 
     this->is_opencl_available = OpenCL_utils::IsOpenCLAvailable();
+    if (this->is_opencl_available)
+        this->ResetOpenCLDeviceIfMissing();
 
     this->InitializePatternsPane();
     this->InitializeInfoPane();
@@ -1362,6 +1365,39 @@ void MyFrame::OnGenerateInitialPattern(wxCommandEvent& event)
 
     this->is_running = false;
     this->UpdateWindows();
+}
+
+// ---------------------------------------------------------------------
+
+void MyFrame::ResetOpenCLDeviceIfMissing()
+{
+    // The saved OpenCL platform/device may no longer exist, e.g. after moving to a new machine or
+    // removing a GPU. If so, switch to the first available device, else every OpenCL pattern fails.
+    cl_uint num_platforms = 0;
+    if (clGetPlatformIDs(0, nullptr, &num_platforms) != CL_SUCCESS || num_platforms == 0)
+        return;
+    std::vector<cl_platform_id> platforms(num_platforms);
+    if (clGetPlatformIDs(num_platforms, platforms.data(), nullptr) != CL_SUCCESS)
+        return;
+    auto num_devices_on = [&platforms](cl_uint iPlatform) -> cl_uint
+    {
+        cl_uint num_devices = 0;
+        if (clGetDeviceIDs(platforms[iPlatform], CL_DEVICE_TYPE_ALL, 0, nullptr, &num_devices) != CL_SUCCESS)
+            return 0; // includes CL_DEVICE_NOT_FOUND
+        return num_devices;
+    };
+    if (opencl_platform >= 0 && opencl_platform < static_cast<int>(num_platforms) &&
+        opencl_device >= 0 && opencl_device < static_cast<int>(num_devices_on(opencl_platform)))
+        return; // saved selection is still valid
+    for (cl_uint iPlatform = 0; iPlatform < num_platforms; iPlatform++)
+    {
+        if (num_devices_on(iPlatform) > 0)
+        {
+            opencl_platform = static_cast<int>(iPlatform);
+            opencl_device = 0;
+            return;
+        }
+    }
 }
 
 // ---------------------------------------------------------------------
