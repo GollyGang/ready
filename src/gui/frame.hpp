@@ -178,6 +178,7 @@ class MyFrame : public wxFrame, public IPaintHandler
         void OnConvertToFullKernel(wxCommandEvent& event);
         void OnUpdateConvertToFullKernel(wxUpdateUIEvent& event);
         void OnSelectOpenCLDevice(wxCommandEvent& event);
+        void ResetOpenCLDeviceIfMissing();
 
         // Help menu
         void OnAbout(wxCommandEvent& event);
