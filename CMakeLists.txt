@@ -336,7 +336,22 @@ set( OTHER_FILES
 
 #-------------------------------------------VTK----------------------------------------------
 
-find_package( VTK NO_MODULE REQUIRED )
+# Probe for VTK 9+ with a single module first: a bare find_package( VTK ) loads every module's
+# dependencies, which fails on installs (e.g. Homebrew VTK 9.7) lacking build-only deps like Eigen.
+# If VTK_DIR was given, only look there, and restore it for the fallback (a failed probe clears it).
+set( READY_VTK_DIR_HINT "${VTK_DIR}" )
+if( READY_VTK_DIR_HINT )
+  find_package( VTK 9 NO_MODULE QUIET COMPONENTS CommonCore PATHS "${READY_VTK_DIR_HINT}" NO_DEFAULT_PATH )
+else()
+  find_package( VTK 9 NO_MODULE QUIET COMPONENTS CommonCore )
+endif()
+if( NOT VTK_FOUND )
+  if( READY_VTK_DIR_HINT )
+    set( VTK_DIR "${READY_VTK_DIR_HINT}" CACHE PATH "The directory containing a CMake configuration file for VTK." FORCE )
+    set( VTK_DIR "${READY_VTK_DIR_HINT}" )   # in case it was given as a normal variable, e.g. by a toolchain file
+  endif()
+  find_package( VTK NO_MODULE REQUIRED )
+endif()
 if( VTK_VERSION VERSION_LESS "7.0.0" )
   set( VTK_COMPONENTS
     vtkCommonColor

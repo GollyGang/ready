@@ -119,6 +119,24 @@ make package_source
 
 =========================== macOS =================================
 
+Quick build using Homebrew (https://brew.sh), e.g. for running Ready on
+your own machine. The app links to the Homebrew libraries, so it is not
+suitable for redistribution - for that, use the static build further down.
+
+brew install cmake vtk wxwidgets
+mkdir Ready
+cd Ready
+git clone https://github.com/GollyGang/ready.git
+mkdir build
+cd build
+cmake -DCMAKE_BUILD_TYPE=Release -DUSE_SSE=False ../ready   # USE_SSE=False on Apple Silicon (arm64)
+make
+open Ready.app
+
+(Or look at .github/workflows/build_macos.yml)
+
+Static build, for a redistributable Ready.app:
+
 1. Build wxWidgets (best to use latest source code from github):
 
 git clone --recurse-submodules https://github.com/wxWidgets/wxWidgets.git wxWidgets

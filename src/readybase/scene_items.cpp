@@ -47,7 +47,7 @@ void AddScalarBar(vtkRenderer* pRenderer,vtkScalarsToColors* lut)
     scalar_bar->SetTitle("M");
     scalar_bar->GetTitleTextProperty()->SetOpacity(0);
     scalar_bar->SetTitleRatio(0.7);
-    pRenderer->AddActor2D(scalar_bar);
+    pRenderer->AddViewProp(scalar_bar);
 }
 
 template<int N>
