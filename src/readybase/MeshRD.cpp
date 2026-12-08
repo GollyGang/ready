@@ -86,7 +86,7 @@ void MeshRD::Update(int n_steps)
     this->undo_stack.clear();
     this->InternalUpdate(n_steps);
 
-    this->timesteps_taken += n_steps;
+    this->AddTimesteps(n_steps);
 
     this->mesh->Modified();
 }
@@ -185,7 +185,7 @@ void MeshRD::GenerateInitialPattern()
     }
     this->mesh->Modified();
     this->is_modified = true;
-    this->timesteps_taken = 0;
+    this->ResetTimesteps();
 }
 
 // ---------------------------------------------------------------------
@@ -648,7 +648,7 @@ void MeshRD::RestoreStartingPattern()
 {
     this->CopyFromMesh(this->starting_pattern);
     this->is_modified = true;
-    this->timesteps_taken = 0;
+    this->ResetTimesteps();
 }
 
 // ---------------------------------------------------------------------

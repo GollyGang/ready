@@ -59,6 +59,10 @@ class AbstractRD
         /// How many timesteps have we advanced since being initialized?
         int GetTimestepsTaken() const { return this->timesteps_taken; }
 
+        /// Elapsed simulation time t, accumulated as steps * timestep at each update.
+        /// Survives changes to the timestep parameter (unlike steps * current_dt).
+        double GetTimestepsElapsed() const { return this->timesteps_elapsed; }
+
         /// The formula is a piece of code (currently either an OpenCL snippet or a full OpenCL kernel) that drives the system.
         std::string GetFormula() const { return this->formula; }
         /// Throws std::runtime_error with information if the formula doesn't work.
@@ -210,6 +214,10 @@ class AbstractRD
         std::vector<Parameter> parameters;
 
         int timesteps_taken;
+        double timesteps_elapsed; ///< cumulative simulation time t = sum(steps * dt)
+
+        void ResetTimesteps();
+        void AddTimesteps(int n_steps);
 
         std::string formula;
         bool need_reload_formula;
