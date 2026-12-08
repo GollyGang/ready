@@ -59,6 +59,11 @@ class OpenCL_MixIn
         /// Test a kernel string for errors on the current device.
         void TestKernel(std::string s);
 
+        /// Whether the kernel uses double precision.
+        virtual bool UsesDoubles() const =0;
+        /// Throws a std::runtime_error with a clear message if UsesDoubles() but the current device lacks double precision.
+        void ThrowIfDoublesUnsupported() const;
+
     protected:
 
         cl_context context;

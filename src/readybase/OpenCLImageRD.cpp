@@ -80,6 +80,8 @@ void OpenCLImageRD::ReloadKernelIfNeeded()
 {
     if(!this->need_reload_formula) return;
 
+    this->ThrowIfDoublesUnsupported();
+
     this->global_range[0] = max(1, vtkMath::Round(this->GetX()) / this->GetBlockSizeX());
     this->global_range[1] = max(1, vtkMath::Round(this->GetY()) / this->GetBlockSizeY());
     this->global_range[2] = max(1, vtkMath::Round(this->GetZ()) / this->GetBlockSizeZ());

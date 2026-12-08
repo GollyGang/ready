@@ -22,6 +22,9 @@
 #include "MeshRD.hpp"
 #include "OpenCL_MixIn.hpp"
 
+// VTK:
+#include <vtkType.h>
+
 /// Base class for mesh implementations that use OpenCL.
 class OpenCLMeshRD : public MeshRD, public OpenCL_MixIn
 {
@@ -56,6 +59,8 @@ class OpenCLMeshRD : public MeshRD, public OpenCL_MixIn
         void Redo() override;
 
     protected:
+
+        bool UsesDoubles() const override { return this->GetDataType() == VTK_DOUBLE; }
 
         void InternalUpdate(int n_steps) override;
 
