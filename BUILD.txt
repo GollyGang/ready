@@ -100,6 +100,13 @@ On Fedora:
 sudo dnf install vtk-devel wxGTK3-devel ocl-icd-devel opencl-headers gcc-c++
 (and for recent versions of Fedora you will need to start Ready using 'GDK_BACKEND=x11 ./ready')
 
+On Arch Linux:
+sudo pacman -S gtk3 libxt ocl-icd opencl-headers glu vtk wxwidgets-gtk3 cmake base-devel git
+# Arch's vtk package may also need some of its optional deps when configuring Ready, e.g.:
+# sudo pacman -S cli11 eigen utf8cpp fast_float nlohmann-json boost netcdf cgns adios2 ospray openvr
+# If the OpenCL runtime is missing, also install an ICD such as pocl or opencl-mesa.
+# On Wayland sessions you may need: GDK_BACKEND=x11 ./ready
+
 On other distros I'm not sure - please let us know!
 
 B) Download and build Ready:
