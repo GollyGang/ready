@@ -34,6 +34,7 @@ using namespace std;
 AbstractRD::AbstractRD(int data_type)
     : use_local_memory(false)
     , timesteps_taken(0)
+    , timesteps_elapsed(0.0)
     , need_reload_formula(true)
     , is_modified(false)
     , wrap(true)
@@ -91,6 +92,25 @@ void AbstractRD::SetDescription(std::string s)
 {
     this->description = s;
     this->is_modified = true;
+}
+
+// ---------------------------------------------------------------------
+
+void AbstractRD::ResetTimesteps()
+{
+    this->timesteps_taken = 0;
+    this->timesteps_elapsed = 0.0;
+}
+
+// ---------------------------------------------------------------------
+
+void AbstractRD::AddTimesteps(int n_steps)
+{
+    this->timesteps_taken += n_steps;
+    if (this->IsParameter("timestep"))
+        this->timesteps_elapsed += static_cast<double>(n_steps) * this->GetParameterValueByName("timestep");
+    else
+        this->timesteps_elapsed += static_cast<double>(n_steps);
 }
 
 // ---------------------------------------------------------------------

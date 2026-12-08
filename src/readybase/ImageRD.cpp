@@ -339,7 +339,7 @@ void ImageRD::GenerateInitialPattern()
     }
     for(int i=0;i<(int)this->images.size();i++)
         this->images[i]->Modified();
-    this->timesteps_taken = 0;
+    this->ResetTimesteps();
 }
 
 // ---------------------------------------------------------------------
@@ -351,7 +351,7 @@ void ImageRD::BlankImage(float value)
         this->images[iImage]->GetPointData()->GetScalars()->FillComponent(0, value);
         this->images[iImage]->Modified();
     }
-    this->timesteps_taken = 0;
+    this->ResetTimesteps();
     this->undo_stack.clear();
 }
 
@@ -362,7 +362,7 @@ void ImageRD::Update(int n_steps)
     this->undo_stack.clear();
     this->InternalUpdate(n_steps);
 
-    this->timesteps_taken += n_steps;
+    this->AddTimesteps(n_steps);
 
     for(int ic=0;ic<this->GetNumberOfChemicals();ic++)
         this->images[ic]->Modified();
@@ -1261,7 +1261,7 @@ void ImageRD::SaveStartingPattern()
 void ImageRD::RestoreStartingPattern()
 {
     this->CopyFromImage(this->starting_pattern);
-    this->timesteps_taken = 0;
+    this->ResetTimesteps();
 }
 
 // ---------------------------------------------------------------------

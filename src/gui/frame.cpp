@@ -1326,6 +1326,7 @@ void MyFrame::SetStatusBarText()
     if(this->is_running) txt << _("Running.");
     else txt << _("Stopped.");
     txt << _(" Timesteps: ") << this->system->GetTimestepsTaken();
+    txt << wxString::Format(_T("   t = %.6g"), this->system->GetTimestepsElapsed());
     if(this->speed_data_available)
     {
         txt << wxString::Format(_T("  -   %.0f"),this->smoothed_timesteps_per_second)
