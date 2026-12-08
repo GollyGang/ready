@@ -158,6 +158,7 @@ void OpenCL_MixIn::TestKernel(std::string kernel_source)
 {
     this->need_reload_context = true;
     this->ReloadContextIfNeeded();
+    this->ThrowIfDoublesUnsupported();
 
     cl_int ret;
 
@@ -183,6 +184,33 @@ void OpenCL_MixIn::TestKernel(std::string kernel_source)
         throwOnError(ret,oss.str().c_str());
     }
     clReleaseProgram(temp_program);
+}
+
+// -----------------------------------------------------------------------
+
+void OpenCL_MixIn::ThrowIfDoublesUnsupported() const
+{
+    // Some OpenCL compilers (e.g. Apple's) define cl_khr_fp64 even when the device has no double precision, so the
+    // check in the kernel source doesn't fire and the build fails later with an unhelpful message. Ask the device.
+    if (!this->UsesDoubles())
+        return;
+    cl_device_fp_config double_fp_config = 0;
+    if (clGetDeviceInfo(this->device_id, CL_DEVICE_DOUBLE_FP_CONFIG, sizeof(double_fp_config), &double_fp_config, NULL) == CL_SUCCESS
+        && double_fp_config != 0)
+        return;
+    size_t extensions_length = 0;
+    if (clGetDeviceInfo(this->device_id, CL_DEVICE_EXTENSIONS, 0, NULL, &extensions_length) != CL_SUCCESS)
+        return; // can't tell: let the kernel build report any problem
+    vector<char> extensions(extensions_length + 1, 0);
+    if (clGetDeviceInfo(this->device_id, CL_DEVICE_EXTENSIONS, extensions_length, extensions.data(), NULL) != CL_SUCCESS)
+        return;
+    const string extensions_string(extensions.data());
+    if (extensions_string.find("cl_khr_fp64") != string::npos || extensions_string.find("cl_amd_fp64") != string::npos)
+        return;
+    char device_name[256] = {0};
+    clGetDeviceInfo(this->device_id, CL_DEVICE_NAME, sizeof(device_name) - 1, device_name, NULL);
+    throw runtime_error(string("This pattern uses double precision, which the selected OpenCL device (") + device_name
+        + ") does not support. Choose another OpenCL device if one is available.");
 }
 
 // -----------------------------------------------------------------------

@@ -147,6 +147,8 @@ void OpenCLMeshRD::ReloadKernelIfNeeded()
 {
     if(!this->need_reload_formula) return;
 
+    this->ThrowIfDoublesUnsupported();
+
     if(this->n_chemicals==0)
         throw runtime_error("OpenCLMeshRD::ReloadKernelIfNeeded : zero chemicals");
 

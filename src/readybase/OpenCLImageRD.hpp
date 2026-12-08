@@ -22,6 +22,9 @@
 #include "ImageRD.hpp"
 #include "OpenCL_MixIn.hpp"
 
+// VTK:
+#include <vtkType.h>
+
 /// Base class for implementations that use OpenCL.
 class OpenCLImageRD : public ImageRD, public OpenCL_MixIn
 {
@@ -47,6 +50,8 @@ class OpenCLImageRD : public ImageRD, public OpenCL_MixIn
         void Redo() override;
 
     protected:
+
+        bool UsesDoubles() const override { return this->GetDataType() == VTK_DOUBLE; }
 
         void CopyFromImage(vtkImageData* im) override;
 
