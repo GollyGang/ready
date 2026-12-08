@@ -38,7 +38,7 @@ jobs:
       uses: actions/cache@v4
       with:
         path: wxWidgets-${{env.WXVERSION}}
-        key: ${{runner.os}}-build-wxWidgets-3-2-4-release
+        key: ${{runner.os}}-vc${{env.VCToolsVersion}}-build-wxWidgets-3-2-4-release
 
     - name: Cache wxWidgets (Debug)
       if: matrix.build_type == 'Debug'
@@ -46,7 +46,7 @@ jobs:
       uses: actions/cache@v4
       with:
         path: wxWidgets-${{env.WXVERSION}}
-        key: ${{runner.os}}-build-wxWidgets-3.2.4-debug
+        key: ${{runner.os}}-vc${{env.VCToolsVersion}}-build-wxWidgets-3.2.4-debug
 
     - name: Compile wxWidgets (Release)
       if: matrix.build_type == 'Release' && steps.cache-wxwidgets-3-2-4-release.outputs.cache-hit != 'true'
