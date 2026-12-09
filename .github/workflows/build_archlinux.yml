@@ -1,0 +1,58 @@
+name: Arch Linux
+
+# Proves: pacman deps from BUILD.txt install, Ready GUI + rdy link/build on Arch,
+# and a headless OpenCL smoke via pocl (CPU ICD).
+# Does not prove: interactive GUI / render window, or GPU OpenCL.
+
+on:
+  push:
+    branches:
+      - gh-pages
+  pull_request:
+    branches:
+      - gh-pages
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+
+    steps:
+
+    - name: git clone
+      uses: actions/checkout@v4
+
+    - name: Build and test in archlinux:latest
+      run: |
+        set -euo pipefail
+        docker run --rm \
+          -v "$GITHUB_WORKSPACE":/src:rw \
+          -w /src \
+          archlinux:latest \
+          bash -lc '
+            set -euo pipefail
+            pacman -Syu --noconfirm
+            pacman -S --noconfirm --needed \
+              base-devel cmake git \
+              gtk3 libxt ocl-icd opencl-headers glu vtk wxwidgets-gtk3 \
+              cli11 eigen utf8cpp fast_float nlohmann-json boost netcdf cgns adios2 \
+              pocl clinfo mesa
+
+            cmake -E make_directory /src/build
+            cd /src/build
+            cmake /src -DCMAKE_BUILD_TYPE=Release
+            cmake --build . -j"$(nproc)"
+
+            test -x ./ready
+            test -x ./rdy
+
+            ctest -R rdy --output-on-failure -C Release
+
+            echo "=== OpenCL devices (pocl) ==="
+            clinfo || true
+
+            echo "=== Headless OpenCL pattern smoke ==="
+            ./rdy -i Patterns/heat_equation.vti -n 50 -o heat_50.vti -v
+            ./rdy -i heat_50.vti -v
+          '
